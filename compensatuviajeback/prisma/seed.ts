@@ -1,5 +1,6 @@
 /**
-
+ * SEED DATABASE - CompensaTuViaje
+ * 
  * ORDEN DE EJECUCIÓN:
  * 1. Transport Types (Tipos de transporte)
  * 2. Service Classes (Clases de servicio)
@@ -7,10 +8,17 @@
  * 4. Roles (Roles con sus permisos)
  * 5. Emission Factors (Factores de emisión)
  * 6. SuperAdmin User (Usuario superadministrador)
+ * 7. Test Company (Empresa de prueba LATAM Airlines con usuarios)
  * 
  * EJECUCIÓN:
  * - Automática en deploy: npx prisma migrate deploy
  * - Manual: npx prisma db seed
+ * 
+ * CREDENCIALES DE PRUEBA (POSTMAN):
+ * SuperAdmin: superadmin@compensatuviaje.com / ManuAravena2025@ct.com-dev!
+ * LATAM Admin: admin@latam.com / Latam2025!
+ * LATAM Users: maria.gonzalez@latam.com / Test123!
+ *              carlos.rodriguez@latam.com / Test123!
  */
 
 import { PrismaClient } from '@prisma/client';
@@ -24,7 +32,7 @@ const prisma = new PrismaClient();
 
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || '12');
 const SUPERADMIN_EMAIL = process.env.FIRST_SUPER_ADMIN_EMAIL || 'superadmin@compensatuviaje.com';
-const SUPERADMIN_PASSWORD = process.env.FIRST_SUPER_ADMIN_PASSWORD || 'ChangeMeInProduction!';
+const SUPERADMIN_PASSWORD = process.env.FIRST_SUPER_ADMIN_PASSWORD || 'ManuAravena2025@ct.com-dev!';
 
 // ==========================================
 // UTILIDADES
@@ -488,6 +496,196 @@ async function seedSuperAdmin() {
 }
 
 // ==========================================
+// 7. COMPANY DE PRUEBA (LATAM AIRLINES)
+// ==========================================
+
+async function seedTestCompany() {
+  log.section('7. SEEDING TEST COMPANY - LATAM AIRLINES');
+  
+  try {
+    // Verificar si ya existe la empresa por slug
+    const existingCompany = await prisma.company.findUnique({
+      where: { slugPublico: 'latam-airlines' }
+    });
+
+    if (existingCompany) {
+      log.warn('Empresa LATAM Airlines ya existe en la base de datos');
+      return existingCompany;
+    }
+
+    // Buscar rol COMPANY_ADMIN
+    const roleCompanyAdmin = await prisma.role.findFirstOrThrow({
+      where: { code: 'COMPANY_ADMIN' }
+    });
+
+    // Crear empresa LATAM con usuario admin en una transacción
+    const hashedPassword = await bcrypt.hash('Latam2025!', BCRYPT_ROUNDS);
+    
+    const company = await prisma.company.create({
+      data: {
+        razonSocial: 'LATAM Airlines Group S.A.',
+        nombreComercial: 'LATAM Airlines',
+        rut: '89862200-2',
+        giroSii: 'Transporte aéreo de pasajeros y carga',
+        direccion: 'Av. Presidente Riesco 5711, Las Condes',
+        phone: '+56223231000',
+        slugPublico: 'latam-airlines',
+        status: 'registered', // Estado inicial según el flujo
+        tamanoEmpresa: 'grande',
+        publicProfileOptIn: false,
+        // Agregar dominios verificados
+        domains: {
+          create: [
+            {
+              domain: 'latam.com',
+              verified: true,
+              verifiedAt: new Date()
+            },
+            {
+              domain: 'latamairlines.com',
+              verified: true,
+              verifiedAt: new Date()
+            }
+          ]
+        }
+      },
+      include: {
+        domains: true
+      }
+    });
+
+    log.info(`Empresa '${company.razonSocial}' creada`);
+    log.info(`RUT: ${company.rut}`);
+    log.info(`Slug: ${company.slugPublico}`);
+    log.info(`Dominios verificados: ${company.domains.length}`);
+
+    // Crear usuario administrador de la empresa
+    await createCompanyAdmin(company.id);
+
+    // Crear usuarios adicionales de prueba
+    await createAdditionalTestUsers(company.id);
+
+    return company;
+    
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      log.warn('Algunos datos de prueba ya existen (duplicados)');
+    } else {
+      throw error;
+    }
+  }
+}
+
+async function createCompanyAdmin(companyId: string) {
+  log.section('7.1. CREATING COMPANY ADMIN USER');
+
+  try {
+    // Buscar rol COMPANY_ADMIN
+    const roleCompanyAdmin = await prisma.role.findFirstOrThrow({
+      where: { code: 'COMPANY_ADMIN' }
+    });
+
+    const hashedPassword = await bcrypt.hash('Latam2025!', BCRYPT_ROUNDS);
+    
+    // PRIMERO: Crear el usuario base en la tabla User
+    const baseUser = await prisma.user.create({
+      data: {
+        email: 'admin@latam.com',
+        name: 'Roberto Alvo',
+        passwordHash: hashedPassword,
+        isActive: true
+      }
+    });
+
+    // SEGUNDO: Crear la relación CompanyUser y asignar rol
+    await prisma.companyUser.create({
+      data: {
+        userId: baseUser.id,
+        companyId,
+        isAdmin: true,
+        status: 'active',
+        roles: {
+          create: {
+            roleId: roleCompanyAdmin.id
+          }
+        }
+      }
+    });
+
+    log.info(`Admin User '${baseUser.email}' creado (Password: Latam2025!)`);
+
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      log.warn('Usuario admin@latam.com ya existe');
+    } else {
+      throw error;
+    }
+  }
+}
+
+async function createAdditionalTestUsers(companyId: string) {
+  log.section('7.2. CREATING ADDITIONAL TEST USERS');
+
+  // Buscar rol COMPANY_USER
+  const roleCompanyUser = await prisma.role.findFirstOrThrow({
+    where: { code: 'COMPANY_USER' }
+  });
+
+  const testUsers = [
+    {
+      email: 'maria.gonzalez@latam.com',
+      name: 'María González',
+      password: 'Test123!'
+    },
+    {
+      email: 'carlos.rodriguez@latam.com',
+      name: 'Carlos Rodríguez',
+      password: 'Test123!'
+    }
+  ];
+
+  for (const userData of testUsers) {
+    try {
+      const hashedPassword = await bcrypt.hash(userData.password, BCRYPT_ROUNDS);
+      
+      // PRIMERO: Crear usuario base en tabla User
+      const baseUser = await prisma.user.create({
+        data: {
+          email: userData.email,
+          name: userData.name,
+          passwordHash: hashedPassword,
+          isActive: true
+        }
+      });
+
+      // SEGUNDO: Crear relación CompanyUser y asignar rol
+      await prisma.companyUser.create({
+        data: {
+          userId: baseUser.id,
+          companyId,
+          isAdmin: false,
+          status: 'active',
+          roles: {
+            create: {
+              roleId: roleCompanyUser.id
+            }
+          }
+        }
+      });
+
+      log.info(`Usuario '${baseUser.email}' creado (Password: ${userData.password})`);
+      
+    } catch (error: any) {
+      if (error.code === 'P2002') {
+        log.warn(`Usuario '${userData.email}' ya existe`);
+      } else {
+        throw error;
+      }
+    }
+  }
+}
+
+// ==========================================
 // MAIN SEED FUNCTION
 // ==========================================
 
@@ -504,6 +702,7 @@ async function main() {
     await seedRoles();
     await seedEmissionFactors();
     await seedSuperAdmin();
+    await seedTestCompany();
 
     console.log('\n');
     log.section('✅ SEED COMPLETADO EXITOSAMENTE');
@@ -515,8 +714,23 @@ async function main() {
     console.log(`   - ${ROLES.length} Roles`);
     console.log(`   - ${EMISSION_FACTORS.length} Emission Factors`);
     console.log(`   - 1 SuperAdmin User`);
+    console.log(`   - 1 Test Company (LATAM Airlines)`);
+    console.log(`   - 3 Test Users`);
     console.log('\n');
-    console.log('🚀 El sistema está listo para usar!');
+    console.log('🔐 CREDENCIALES DE PRUEBA:');
+    console.log('\n   SuperAdmin:');
+    console.log(`   - Email: ${SUPERADMIN_EMAIL}`);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`   - Password: ManuAravena2025@ct.com-dev!`);
+    }
+    console.log('\n   LATAM Admin:');
+    console.log(`   - Email: admin@latam.com`);
+    console.log(`   - Password: Latam2025!`);
+    console.log('\n   LATAM Users:');
+    console.log(`   - maria.gonzalez@latam.com / Test123!`);
+    console.log(`   - carlos.rodriguez@latam.com / Test123!`);
+    console.log('\n');
+    console.log('🚀 El sistema está listo para probar con Postman!');
     console.log('\n');
 
   } catch (error) {
