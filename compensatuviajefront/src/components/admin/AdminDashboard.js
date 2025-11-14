@@ -1,181 +1,445 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import './AdminDashboard.css';
+import { motion } from 'framer-motion';
+import {
+  FaShieldAlt,
+  FaCloudUploadAlt,
+  FaUsers,
+  FaFileAlt,
+  FaTree,
+  FaGlobeAmericas,
+  FaChartLine,
+  FaBell,
+  FaCog,
+  FaSignOutAlt,
+  FaUserShield,
+  FaCheckCircle,
+  FaClock,
+  FaExclamationTriangle,
+  FaDownload,
+  FaFilter
+} from 'react-icons/fa';
+import { HiSparkles, HiTrendingUp } from 'react-icons/hi';
+import ScrollReveal from '../shared/ScrollReveal';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
 
   const handleLogout = () => {
     logout();
   };
 
+  // Admin stats
+  const adminStats = [
+    {
+      icon: FaUsers,
+      value: '47',
+      label: 'Empresas Activas',
+      trend: '+5',
+      trendLabel: 'este mes',
+      color: 'from-primary-400 to-primary-600',
+      bgColor: 'bg-primary-50',
+      iconColor: 'text-primary-600'
+    },
+    {
+      icon: FaFileAlt,
+      value: '1,245',
+      label: 'Viajes Compensados',
+      trend: '+127',
+      trendLabel: 'esta semana',
+      color: 'from-blue-400 to-blue-600',
+      bgColor: 'bg-blue-50',
+      iconColor: 'text-blue-600'
+    },
+    {
+      icon: FaTree,
+      value: '32.5 ton',
+      label: 'CO₂ Compensado',
+      trend: '+2.3 ton',
+      trendLabel: 'hoy',
+      color: 'from-emerald-400 to-emerald-600',
+      bgColor: 'bg-emerald-50',
+      iconColor: 'text-emerald-600'
+    },
+    {
+      icon: FaClock,
+      value: '5',
+      label: 'Pendientes',
+      trend: '↓ 2',
+      trendLabel: 'vs. ayer',
+      color: 'from-amber-400 to-amber-600',
+      bgColor: 'bg-amber-50',
+      iconColor: 'text-amber-600'
+    }
+  ];
+
+  const menuItems = [
+    { id: 'overview', label: 'Dashboard', icon: FaChartLine },
+    { id: 'verification', label: 'Verificación', icon: FaShieldAlt, badge: '5' },
+    { id: 'upload', label: 'Carga Masiva', icon: FaCloudUploadAlt },
+    { id: 'companies', label: 'Empresas', icon: FaUsers },
+    { id: 'reports', label: 'Reportes', icon: FaFileAlt },
+    { id: 'settings', label: 'Configuración', icon: FaCog }
+  ];
+
   return (
-    <div className="admin-dashboard">
-      <div className="admin-header">
-        <div className="header-content">
-          <div className="header-left">
-            <h1>Panel de Administración</h1>
-            <p>Gestiona verificaciones y carga masiva de datos</p>
+    <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-blue-50/30 to-primary-50/20">
+      {/* Sidebar Navigation */}
+      <div className="fixed left-0 top-0 h-screen w-64 bg-neutral-900 text-white p-6 overflow-y-auto z-40">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-3 mb-8">
+          <motion.div
+            whileHover={{ rotate: 360 }}
+            transition={{ duration: 0.6 }}
+            className="w-10 h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-lg flex items-center justify-center"
+          >
+            <FaShieldAlt className="text-white text-xl" />
+          </motion.div>
+          <div>
+            <span className="text-xl font-bold block">Admin Panel</span>
+            <span className="text-xs text-white/60">CompensaTuViaje</span>
           </div>
-          <div className="header-right">
-            <div className="admin-info">
-              <div className="admin-avatar">
-                {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
-              </div>
-              <div className="admin-details">
-                <span className="admin-name">{user?.firstName} {user?.lastName}</span>
-                <span className="admin-role">Administrador</span>
+        </Link>
+
+        {/* Admin Profile */}
+        <div className="mb-8 p-4 rounded-xl bg-gradient-to-br from-primary-500/20 to-secondary-500/20 backdrop-blur-sm border border-white/10">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-amber-500/30">
+              {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-white truncate">
+                {user?.firstName} {user?.lastName}
+              </h3>
+              <div className="flex items-center gap-1">
+                <FaUserShield className="text-amber-400 text-xs" />
+                <p className="text-xs text-amber-400 font-medium">Administrador</p>
               </div>
             </div>
-            <button onClick={handleLogout} className="btn-logout">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
-              </svg>
-              Salir
-            </button>
           </div>
         </div>
+
+        {/* Menu Items */}
+        <nav className="space-y-2 mb-8">
+          {menuItems.map((item) => (
+            <motion.button
+              key={item.id}
+              whileHover={{ x: 5 }}
+              onClick={() => setActiveTab(item.id)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all relative ${
+                activeTab === item.id
+                  ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/30'
+                  : 'text-white/70 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <item.icon className="text-xl" />
+              <span className="font-medium flex-1 text-left">{item.label}</span>
+              {item.badge && (
+                <span className="px-2 py-1 text-xs font-bold bg-red-500 text-white rounded-full">
+                  {item.badge}
+                </span>
+              )}
+            </motion.button>
+          ))}
+        </nav>
+
+        {/* Logout Button */}
+        <motion.button
+          whileHover={{ x: 5 }}
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/70 hover:bg-red-500/20 hover:text-red-400 transition-all"
+        >
+          <FaSignOutAlt className="text-xl" />
+          <span className="font-medium">Cerrar Sesión</span>
+        </motion.button>
       </div>
 
-      <div className="admin-content">
-        <div className="modules-grid">
-          {/* Módulo de Verificación */}
-          <Link to="/admin/verification" className="module-card verification">
-            <div className="module-icon">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <div className="module-content">
-              <h2>MOD-VERIFY</h2>
-              <h3>Verificación de Empresas</h3>
-              <p>Revisa y aprueba solicitudes de onboarding empresarial. Valida documentos legales y autoriza acceso a la plataforma.</p>
-              <div className="module-stats">
-                <div className="stat">
-                  <span className="stat-value">5</span>
-                  <span className="stat-label">Pendientes</span>
-                </div>
-                <div className="stat">
-                  <span className="stat-value">23</span>
-                  <span className="stat-label">Aprobadas</span>
-                </div>
+      {/* Main Content */}
+      <div className="ml-64 min-h-screen">
+        {/* Top Bar */}
+        <div className="bg-white/80 backdrop-blur-md border-b border-neutral-200/50 sticky top-0 z-30">
+          <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-neutral-900 flex items-center gap-3">
+                  <FaShieldAlt className="text-primary-500" />
+                  Panel de Administración
+                </h1>
+                <p className="text-neutral-600 mt-1">
+                  Gestiona verificaciones y monitorea la plataforma
+                </p>
               </div>
-            </div>
-            <div className="module-arrow">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-            </div>
-          </Link>
-
-          {/* Módulo de Carga Masiva */}
-          <Link to="/admin/batch-upload" className="module-card upload">
-            <div className="module-icon">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <div className="module-content">
-              <h2>MOD-UPLOAD</h2>
-              <h3>Carga Masiva de Viajes</h3>
-              <p>Importa grandes volúmenes de datos de viajes desde archivos CSV o Excel. Procesamiento automático con validación de errores.</p>
-              <div className="module-stats">
-                <div className="stat">
-                  <span className="stat-value">2</span>
-                  <span className="stat-label">Hoy</span>
-                </div>
-                <div className="stat">
-                  <span className="stat-value">18</span>
-                  <span className="stat-label">Este mes</span>
-                </div>
-              </div>
-            </div>
-            <div className="module-arrow">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-            </div>
-          </Link>
-        </div>
-
-        {/* Quick Stats */}
-        <div className="stats-section">
-          <h2>Estadísticas Generales</h2>
-          <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-icon green">
-                <svg viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-                </svg>
-              </div>
-              <div className="stat-info">
-                <span className="stat-number">47</span>
-                <span className="stat-title">Empresas Activas</span>
-              </div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-icon blue">
-                <svg viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="stat-info">
-                <span className="stat-number">1,245</span>
-                <span className="stat-title">Viajes Compensados</span>
-              </div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-icon purple">
-                <svg viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="stat-info">
-                <span className="stat-number">32.5 ton</span>
-                <span className="stat-title">CO₂ Compensado</span>
-              </div>
-            </div>
-
-            <div className="stat-card">
-              <div className="stat-icon yellow">
-                <svg viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="stat-info">
-                <span className="stat-number">5</span>
-                <span className="stat-title">Pendientes Revisión</span>
+              
+              <div className="flex items-center gap-4">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="relative p-3 rounded-full bg-neutral-100 hover:bg-neutral-200 transition-colors"
+                >
+                  <FaBell className="text-xl text-neutral-600" />
+                  <span className="absolute top-2 right-2 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                    5
+                  </span>
+                </motion.button>
+                
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="p-3 rounded-full bg-neutral-100 hover:bg-neutral-200 transition-colors"
+                >
+                  <FaCog className="text-xl text-neutral-600" />
+                </motion.button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="actions-section">
-          <h2>Acciones Rápidas</h2>
-          <div className="actions-list">
-            <Link to="/dashboard" className="action-item">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-              </svg>
-              <span>Ir al Dashboard Principal</span>
-            </Link>
-            <Link to="/admin/verification" className="action-item">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              <span>Ver Empresas Pendientes (5)</span>
-            </Link>
-            <Link to="/admin/batch-upload" className="action-item">
-              <svg viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
-              </svg>
-              <span>Nueva Carga Masiva</span>
-            </Link>
-          </div>
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-12">
+
+          {/* Stats Grid */}
+          <ScrollReveal>
+            <div className="mb-12">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 text-primary-700 font-medium mb-2">
+                    <HiSparkles className="text-lg" />
+                    <span>Estadísticas</span>
+                  </div>
+                  <h2 className="text-2xl font-bold text-neutral-900 mt-2">
+                    Vista General del Sistema
+                  </h2>
+                </div>
+                
+                <div className="flex gap-3">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="btn-secondary flex items-center gap-2"
+                  >
+                    <FaFilter />
+                    Filtrar
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="btn-primary flex items-center gap-2"
+                  >
+                    <FaDownload />
+                    Exportar
+                  </motion.button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {adminStats.map((stat, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    whileHover={{ y: -5, scale: 1.02 }}
+                    className="relative group"
+                  >
+                    <div className="card-glass p-6">
+                      {/* Icon */}
+                      <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center text-white text-2xl mb-4 shadow-lg`}>
+                        <stat.icon />
+                      </div>
+
+                      {/* Value */}
+                      <div className="mb-2">
+                        <span className="text-3xl font-bold text-neutral-900">
+                          {stat.value}
+                        </span>
+                      </div>
+
+                      {/* Label */}
+                      <p className="text-sm font-medium text-neutral-600 mb-3">
+                        {stat.label}
+                      </p>
+
+                      {/* Trend */}
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">
+                          <HiTrendingUp />
+                          {stat.trend}
+                        </span>
+                        <span className="text-xs text-neutral-500">{stat.trendLabel}</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Admin Modules */}
+          <ScrollReveal delay={0.2}>
+            <div className="mb-12">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-neutral-900">Módulos Administrativos</h2>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* MOD-VERIFY */}
+                <Link to="/admin/verification">
+                  <motion.div
+                    whileHover={{ scale: 1.02, y: -5 }}
+                    className="card-glass p-8 group cursor-pointer border-2 border-transparent hover:border-primary-400 transition-all relative overflow-hidden"
+                  >
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary-400/10 to-transparent rounded-bl-full"></div>
+                    
+                    <div className="relative z-10">
+                      <div className="flex items-start justify-between mb-6">
+                        <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-3xl shadow-lg shadow-primary-500/30">
+                          <FaShieldAlt />
+                        </div>
+                        {/* Badge */}
+                        <div className="flex items-center gap-2">
+                          <span className="px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm font-bold">
+                            5 Pendientes
+                          </span>
+                          <span className="text-primary-600 group-hover:translate-x-1 transition-transform text-2xl">→</span>
+                        </div>
+                      </div>
+
+                      <div className="mb-4">
+                        <span className="text-sm font-bold text-primary-600 mb-1 block">MOD-VERIFY</span>
+                        <h3 className="text-2xl font-bold text-neutral-900 mb-2">
+                          Verificación de Empresas
+                        </h3>
+                        <p className="text-neutral-600 leading-relaxed">
+                          Revisa y aprueba solicitudes de onboarding empresarial. Valida documentos legales y autoriza acceso a la plataforma.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 mt-6">
+                        <div className="p-4 rounded-lg bg-primary-50">
+                          <div className="text-2xl font-bold text-primary-700">5</div>
+                          <div className="text-xs text-neutral-600 mt-1">Pendientes</div>
+                        </div>
+                        <div className="p-4 rounded-lg bg-green-50">
+                          <div className="text-2xl font-bold text-green-700">23</div>
+                          <div className="text-xs text-neutral-600 mt-1">Aprobadas</div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
+
+                {/* MOD-UPLOAD */}
+                <Link to="/admin/batch-upload">
+                  <motion.div
+                    whileHover={{ scale: 1.02, y: -5 }}
+                    className="card-glass p-8 group cursor-pointer border-2 border-transparent hover:border-secondary-400 transition-all relative overflow-hidden"
+                  >
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-secondary-400/10 to-transparent rounded-bl-full"></div>
+                    
+                    <div className="relative z-10">
+                      <div className="flex items-start justify-between mb-6">
+                        <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-secondary-400 to-secondary-600 flex items-center justify-center text-white text-3xl shadow-lg shadow-secondary-500/30">
+                          <FaCloudUploadAlt />
+                        </div>
+                        <span className="text-secondary-600 group-hover:translate-x-1 transition-transform text-2xl">→</span>
+                      </div>
+
+                      <div className="mb-4">
+                        <span className="text-sm font-bold text-secondary-600 mb-1 block">MOD-UPLOAD</span>
+                        <h3 className="text-2xl font-bold text-neutral-900 mb-2">
+                          Carga Masiva de Viajes
+                        </h3>
+                        <p className="text-neutral-600 leading-relaxed">
+                          Importa grandes volúmenes de datos de viajes desde archivos CSV o Excel. Procesamiento automático con validación.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 mt-6">
+                        <div className="p-4 rounded-lg bg-secondary-50">
+                          <div className="text-2xl font-bold text-secondary-700">2</div>
+                          <div className="text-xs text-neutral-600 mt-1">Hoy</div>
+                        </div>
+                        <div className="p-4 rounded-lg bg-blue-50">
+                          <div className="text-2xl font-bold text-blue-700">18</div>
+                          <div className="text-xs text-neutral-600 mt-1">Este mes</div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
+              </div>
+            </div>
+          </ScrollReveal>
+
+          {/* Quick Actions */}
+          <ScrollReveal delay={0.3}>
+            <div>
+              <h2 className="text-2xl font-bold text-neutral-900 mb-6">Acciones Rápidas</h2>
+              
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <Link to="/dashboard">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    className="card-glass p-6 group cursor-pointer border border-neutral-200 hover:border-primary-400 transition-all"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-600 group-hover:bg-primary-100 group-hover:text-primary-600 transition-colors">
+                        <FaChartLine className="text-xl" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-neutral-900 group-hover:text-primary-600 transition-colors">
+                          Dashboard Principal
+                        </h3>
+                        <p className="text-sm text-neutral-500">Vista de usuario</p>
+                      </div>
+                      <span className="text-neutral-400 group-hover:text-primary-600 group-hover:translate-x-1 transition-all">→</span>
+                    </div>
+                  </motion.div>
+                </Link>
+
+                <Link to="/admin/verification">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    className="card-glass p-6 group cursor-pointer border border-neutral-200 hover:border-amber-400 transition-all"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 group-hover:bg-amber-200 transition-colors">
+                        <FaCheckCircle className="text-xl" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-neutral-900 group-hover:text-amber-600 transition-colors">
+                          Empresas Pendientes
+                        </h3>
+                        <p className="text-sm text-neutral-500">5 solicitudes</p>
+                      </div>
+                      <span className="text-neutral-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all">→</span>
+                    </div>
+                  </motion.div>
+                </Link>
+
+                <Link to="/admin/batch-upload">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    className="card-glass p-6 group cursor-pointer border border-neutral-200 hover:border-secondary-400 transition-all"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-lg bg-secondary-100 flex items-center justify-center text-secondary-600 group-hover:bg-secondary-200 transition-colors">
+                        <FaCloudUploadAlt className="text-xl" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-neutral-900 group-hover:text-secondary-600 transition-colors">
+                          Nueva Carga
+                        </h3>
+                        <p className="text-sm text-neutral-500">Importar viajes</p>
+                      </div>
+                      <span className="text-neutral-400 group-hover:text-secondary-600 group-hover:translate-x-1 transition-all">→</span>
+                    </div>
+                  </motion.div>
+                </Link>
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
       </div>
     </div>
