@@ -561,12 +561,14 @@ JWT_REFRESH_SECRET="tu-refresh-secret-key-super-segura-aqui"
 
 Una vez validado el funcionamiento básico:
 
-1. **MOD-CALC**: Cálculo de emisiones de CO2 (tu compañero se encarga)
-2. **MOD-CERTIFICATE**: Generación de certificados
+1. **MOD-CALC**: Cálculo de emisiones de CO2 (tu compañero s2. **MOD-CERTIFICATE**: Generación de certificados
 3. **MOD-PAYMENT**: Integración de pagos
 
 ⚠️ **Módulos eliminados**:
 - ~~MOD-UPLOAD~~: Ya no es necesario (el módulo CALC maneja todo)
+- ~~MOD-PUBLIC~~: No se implementará
+
+--- ~~MOD-UPLOAD~~: Ya no es necesario (el módulo CALC maneja todo)
 - ~~MOD-PUBLIC~~: No se implementará
 
 ---
