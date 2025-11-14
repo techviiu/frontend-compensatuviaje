@@ -22,13 +22,13 @@ Email: admin@latam.com
 Password: Latam2025!
 ```
 
-### LATAM Airlines - Usuarios
+### ⚠️ Nota sobre Usuarios
 ```
-Email: maria.gonzalez@latam.com
-Password: Test123!
+Solo existen 2 roles en el sistema:
+- SUPERADMIN: Acceso total al sistema
+- COMPANY_ADMIN: Administrador de empresa
 
-Email: carlos.rodriguez@latam.com
-Password: Test123!
+No hay usuarios COMPANY_USER ni COMPANY_VIEWER.
 ```
 
 ---
@@ -395,15 +395,20 @@ slugPublico: latam-airlines
 ```
 
 ### Roles del Sistema
-1. **SUPERADMIN**: Acceso total (22 permisos)
-2. **COMPANY_ADMIN**: Administrador de empresa (15 permisos)
-3. **COMPANY_USER**: Usuario estándar (6 permisos)
-4. **COMPANY_VIEWER**: Solo lectura (4 permisos)
+1. **SUPERADMIN**: Acceso total (19 permisos)
+2. **COMPANY_ADMIN**: Administrador de empresa (14 permisos)
+
+⚠️ **Cambios importantes**:
+- Eliminados roles: COMPANY_USER y COMPANY_VIEWER
+- Eliminados permisos de MOD-UPLOAD (3 permisos)
+- Total de permisos del sistema: 19
 
 ### Catálogos Cargados
 - **Transport Types**: 1 (Aviación)
 - **Service Classes**: 4 (Economy, Premium Economy, Business, First)
 - **Emission Factors**: 6 (narrow_body y wide_body por clase)
+- **Roles**: 2 (SUPERADMIN, COMPANY_ADMIN)
+- **Permissions**: 19 (sin MOD-UPLOAD ni MOD-PUBLIC)
 
 ---
 
@@ -441,7 +446,27 @@ slugPublico: latam-airlines
 - `GET /api/onboard/admin/verification/pending` - Verificaciones pendientes
 - `GET /api/onboard/admin/verification/stats` - Estadísticas
 
-### 📊 Dashboard
+### 📊 Dashboard (NUEVO)
+- `GET /api/dashboard/superadmin` - Dashboard para SUPERADMIN con filtros
+- `GET /api/dashboard/company` - Dashboard para COMPANY_ADMIN
+- `GET /api/dashboard/verifications/stats` - Estadísticas de verificaciones
+
+**Dashboard SuperAdmin - Parámetros de filtro**:
+```
+GET /api/dashboard/superadmin?dateFrom=2025-01-01&dateTo=2025-12-31&companyStatus=registered&searchTerm=LATAM
+```
+- `dateFrom`: Fecha inicio (ISO 8601)
+- `dateTo`: Fecha fin (ISO 8601) 
+- `companyStatus`: Estado (registered, active, suspended, etc.)
+- `searchTerm`: Búsqueda en razón social, RUT o nombre comercial
+
+**Dashboard Company Admin**:
+```
+GET /api/dashboard/company
+```
+Retorna estadísticas de la empresa del usuario autenticado.
+
+### 📊 Dashboard Onboarding (Legacy)
 - `GET /api/onboard/dashboard/company/:id` - Dashboard de empresa
 - `GET /api/onboard/dashboard/progress/:id` - Progreso del onboarding
 - `GET /api/onboard/dashboard/timeline/:id` - Timeline de eventos
@@ -536,11 +561,13 @@ JWT_REFRESH_SECRET="tu-refresh-secret-key-super-segura-aqui"
 
 Una vez validado el funcionamiento básico:
 
-1. **MOD-UPLOAD**: Implementar carga masiva de manifiestos
-2. **MOD-CALC**: Cálculo de emisiones de CO2
-3. **MOD-CERTIFICATE**: Generación de certificados
-4. **MOD-PAYMENT**: Integración de pagos
-5. **MOD-PUBLIC**: Perfiles públicos de empresas
+1. **MOD-CALC**: Cálculo de emisiones de CO2 (tu compañero se encarga)
+2. **MOD-CERTIFICATE**: Generación de certificados
+3. **MOD-PAYMENT**: Integración de pagos
+
+⚠️ **Módulos eliminados**:
+- ~~MOD-UPLOAD~~: Ya no es necesario (el módulo CALC maneja todo)
+- ~~MOD-PUBLIC~~: No se implementará
 
 ---
 

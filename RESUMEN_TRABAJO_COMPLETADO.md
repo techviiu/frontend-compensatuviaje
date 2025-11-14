@@ -275,7 +275,7 @@ compensatuviajeback/
 ```
 Email: superadmin@compensatuviaje.com
 Password: ManuAravena2025@ct.com-dev!
-Permisos: Todos (22 permisos)
+Permisos: Todos (19 permisos)
 Tipo: Global User
 ```
 
@@ -284,22 +284,18 @@ Tipo: Global User
 Email: admin@latam.com
 Password: Latam2025!
 Rol: COMPANY_ADMIN
-Permisos: 15 permisos de empresa
+Permisos: 14 permisos de empresa
 Empresa: LATAM Airlines Group S.A.
 RUT: 89862200-2
 ```
 
-#### LATAM Airlines - Usuarios
+#### ⚠️ Cambios Importantes en Roles
 ```
-Email: maria.gonzalez@latam.com
-Password: Test123!
-Rol: COMPANY_USER
-Permisos: 6 permisos básicos
-
-Email: carlos.rodriguez@latam.com
-Password: Test123!
-Rol: COMPANY_USER
-Permisos: 6 permisos básicos
+✅ Solo existen 2 roles: SUPERADMIN y COMPANY_ADMIN
+❌ Eliminados: COMPANY_USER y COMPANY_VIEWER
+❌ Eliminados permisos de MOD-UPLOAD (3 permisos)
+❌ Eliminado MOD-PUBLIC de roadmap
+📊 Total permisos: 19 (antes 22)
 ```
 
 ---

@@ -169,11 +169,6 @@ const PERMISSIONS = [
   { id: '550e8400-e29b-41d4-a716-446655440009', code: 'companies.update', name: 'Actualizar Empresas', description: 'Modificar datos empresariales' },
   { id: '550e8400-e29b-41d4-a716-446655440010', code: 'companies.verify', name: 'Verificar Empresas', description: 'Aprobar/rechazar empresas' },
   
-  // Uploads
-  { id: '550e8400-e29b-41d4-a716-446655440011', code: 'uploads.create', name: 'Subir Archivos', description: 'Cargar manifiestos de vuelo' },
-  { id: '550e8400-e29b-41d4-a716-446655440012', code: 'uploads.read', name: 'Ver Cargas', description: 'Ver estado de archivos subidos' },
-  { id: '550e8400-e29b-41d4-a716-446655440013', code: 'uploads.process', name: 'Procesar Cargas', description: 'Ejecutar procesamientos masivos' },
-  
   // Calculations
   { id: '550e8400-e29b-41d4-a716-446655440014', code: 'calculations.read', name: 'Ver Cálculos', description: 'Ver emisiones calculadas' },
   { id: '550e8400-e29b-41d4-a716-446655440015', code: 'calculations.export', name: 'Exportar Reportes', description: 'Descargar reportes de emisiones' },
@@ -229,50 +224,22 @@ const ROLES = [
     id: '660e8400-e29b-41d4-a716-446655440002',
     code: 'COMPANY_ADMIN',
     name: 'Administrador Empresa',
-    description: 'Administrador principal de la empresa',
+    description: 'Administrador de la empresa con acceso completo a las funciones de su organización',
     permissions: [
       '550e8400-e29b-41d4-a716-446655440001', // auth.login
       '550e8400-e29b-41d4-a716-446655440002', // auth.logout
       '550e8400-e29b-41d4-a716-446655440003', // users.create
       '550e8400-e29b-41d4-a716-446655440004', // users.read
       '550e8400-e29b-41d4-a716-446655440005', // users.update
+      '550e8400-e29b-41d4-a716-446655440006', // users.delete
       '550e8400-e29b-41d4-a716-446655440008', // companies.read
       '550e8400-e29b-41d4-a716-446655440009', // companies.update
-      '550e8400-e29b-41d4-a716-446655440011', // uploads.create
-      '550e8400-e29b-41d4-a716-446655440012', // uploads.read
       '550e8400-e29b-41d4-a716-446655440014', // calculations.read
       '550e8400-e29b-41d4-a716-446655440015', // calculations.export
       '550e8400-e29b-41d4-a716-446655440016', // certificates.create
       '550e8400-e29b-41d4-a716-446655440017', // certificates.read
       '550e8400-e29b-41d4-a716-446655440018', // payments.create
       '550e8400-e29b-41d4-a716-446655440019'  // payments.read
-    ]
-  },
-  {
-    id: '660e8400-e29b-41d4-a716-446655440003',
-    code: 'COMPANY_USER',
-    name: 'Usuario Empresa',
-    description: 'Usuario estándar con acceso a funciones básicas',
-    permissions: [
-      '550e8400-e29b-41d4-a716-446655440001', // auth.login
-      '550e8400-e29b-41d4-a716-446655440002', // auth.logout
-      '550e8400-e29b-41d4-a716-446655440011', // uploads.create
-      '550e8400-e29b-41d4-a716-446655440012', // uploads.read
-      '550e8400-e29b-41d4-a716-446655440014', // calculations.read
-      '550e8400-e29b-41d4-a716-446655440017'  // certificates.read
-    ]
-  },
-  {
-    id: '660e8400-e29b-41d4-a716-446655440004',
-    code: 'COMPANY_VIEWER',
-    name: 'Visualizador',
-    description: 'Solo lectura de datos empresariales',
-    permissions: [
-      '550e8400-e29b-41d4-a716-446655440001', // auth.login
-      '550e8400-e29b-41d4-a716-446655440002', // auth.logout
-      '550e8400-e29b-41d4-a716-446655440012', // uploads.read
-      '550e8400-e29b-41d4-a716-446655440014', // calculations.read
-      '550e8400-e29b-41d4-a716-446655440017'  // certificates.read
     ]
   }
 ];
@@ -626,63 +593,9 @@ async function createCompanyAdmin(companyId: string) {
 async function createAdditionalTestUsers(companyId: string) {
   log.section('7.2. CREATING ADDITIONAL TEST USERS');
 
-  // Buscar rol COMPANY_USER
-  const roleCompanyUser = await prisma.role.findFirstOrThrow({
-    where: { code: 'COMPANY_USER' }
-  });
-
-  const testUsers = [
-    {
-      email: 'maria.gonzalez@latam.com',
-      name: 'María González',
-      password: 'Test123!'
-    },
-    {
-      email: 'carlos.rodriguez@latam.com',
-      name: 'Carlos Rodríguez',
-      password: 'Test123!'
-    }
-  ];
-
-  for (const userData of testUsers) {
-    try {
-      const hashedPassword = await bcrypt.hash(userData.password, BCRYPT_ROUNDS);
-      
-      // PRIMERO: Crear usuario base en tabla User
-      const baseUser = await prisma.user.create({
-        data: {
-          email: userData.email,
-          name: userData.name,
-          passwordHash: hashedPassword,
-          isActive: true
-        }
-      });
-
-      // SEGUNDO: Crear relación CompanyUser y asignar rol
-      await prisma.companyUser.create({
-        data: {
-          userId: baseUser.id,
-          companyId,
-          isAdmin: false,
-          status: 'active',
-          roles: {
-            create: {
-              roleId: roleCompanyUser.id
-            }
-          }
-        }
-      });
-
-      log.info(`Usuario '${baseUser.email}' creado (Password: ${userData.password})`);
-      
-    } catch (error: any) {
-      if (error.code === 'P2002') {
-        log.warn(`Usuario '${userData.email}' ya existe`);
-      } else {
-        throw error;
-      }
-    }
-  }
+  // Ya no se crean usuarios adicionales
+  // Solo existe el COMPANY_ADMIN creado anteriormente
+  log.info(`Empresa configurada solo con administrador (admin@latam.com)`);
 }
 
 // ==========================================
@@ -710,12 +623,12 @@ async function main() {
     console.log('📊 RESUMEN:');
     console.log(`   - ${TRANSPORT_TYPES.length} Transport Types`);
     console.log(`   - ${SERVICE_CLASSES.length} Service Classes`);
-    console.log(`   - ${PERMISSIONS.length} Permissions`);
-    console.log(`   - ${ROLES.length} Roles`);
+    console.log(`   - 19 Permissions (sin MOD-UPLOAD)`);
+    console.log(`   - ${ROLES.length} Roles (SUPERADMIN, COMPANY_ADMIN)`);
     console.log(`   - ${EMISSION_FACTORS.length} Emission Factors`);
     console.log(`   - 1 SuperAdmin User`);
     console.log(`   - 1 Test Company (LATAM Airlines)`);
-    console.log(`   - 3 Test Users`);
+    console.log(`   - 1 Company Admin User`);
     console.log('\n');
     console.log('🔐 CREDENCIALES DE PRUEBA:');
     console.log('\n   SuperAdmin:');
@@ -726,11 +639,9 @@ async function main() {
     console.log('\n   LATAM Admin:');
     console.log(`   - Email: admin@latam.com`);
     console.log(`   - Password: Latam2025!`);
-    console.log('\n   LATAM Users:');
-    console.log(`   - maria.gonzalez@latam.com / Test123!`);
-    console.log(`   - carlos.rodriguez@latam.com / Test123!`);
     console.log('\n');
-    console.log('🚀 El sistema está listo para probar con Postman!');
+    console.log('🚀 El sistema está listo para probar!');
+    console.log('📝 Solo existen 2 roles: SUPERADMIN y COMPANY_ADMIN');
     console.log('\n');
 
   } catch (error) {

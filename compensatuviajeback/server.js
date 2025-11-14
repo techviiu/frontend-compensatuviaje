@@ -12,6 +12,7 @@ const { PrismaClient } = require('@prisma/client');
 // Importar rutas
 const authRoutes = require('./src/modules/auth/routes/authRoutes');
 const onboardRoutes = require('./src/modules/onboard/routes/onboardRoutes');
+const dashboardRoutes = require('./src/modules/dashboard/routes/dashboardRoutes');
 
 const app = express();
 const prisma = new PrismaClient();
@@ -116,7 +117,7 @@ app.get('/api/info', (req, res) => {
       app: 'CompensaTuViaje API',
       version: process.env.APP_VERSION || '1.0.0',
       environment: process.env.NODE_ENV,
-      modules: ['auth', 'onboard']
+      modules: ['auth', 'onboard', 'dashboard']
     }
   });
 });
@@ -124,6 +125,7 @@ app.get('/api/info', (req, res) => {
 // Rutas de módulos
 app.use('/api/auth', authRoutes);
 app.use('/api/onboard', onboardRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Ruta no encontrada
 app.use((req, res) => {
